@@ -18,6 +18,7 @@ import { FootnoteReference, FootnoteDefinition } from './footnote';
 import { FocusLineDecoration } from './focusLineDecoration';
 import { CurrentBlock } from './currentBlock';
 import { Search } from './search';
+import { TableEscape } from './tableEscape';
 import { CommandKeymap } from './commandKeymap';
 import { DocumentMeta } from './documentMeta';
 import { lowlight } from './lowlight';
@@ -72,6 +73,7 @@ export const editorExtensions = [
     },
   }).configure({ inline: true }),
   TableKit,
+  TableEscape,
   FootnoteReference,
   FootnoteDefinition,
   FocusLineDecoration,

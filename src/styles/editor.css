@@ -222,6 +222,17 @@
   width: 100%;
 }
 
+/* 표가 종이 폭보다 넓으면 종이 밖으로 삐져나오지 않고 표 안에서 가로로 스크롤한다.
+   커서를 옮기면(타이핑, Tab, 화살표) ProseMirror/브라우저가 이 스크롤 상자를 커서 위치로 맞춘다. */
+.ProseMirror .tableWrapper {
+  overflow-x: auto;
+  margin: 0 0 0.8em;
+}
+
+.ProseMirror .tableWrapper > table {
+  margin: 0;
+}
+
 .ProseMirror th,
 .ProseMirror td {
   border: 1px solid #c6c6c6;
@@ -298,6 +309,11 @@
     display: block !important;
     height: auto !important;
     min-height: 0 !important;
+  }
+
+  /* 인쇄물에는 스크롤이 없으므로 넓은 표는 잘리지 않게 그대로 펼친다. */
+  .ProseMirror .tableWrapper {
+    overflow: visible !important;
   }
 
   main {

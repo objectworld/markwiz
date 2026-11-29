@@ -6,6 +6,7 @@ import { clampZoom, getViewState, setViewState, useViewState } from '../commands
 import { t, useLanguage } from '../i18n/i18n';
 import { parseMarkdown } from '../markdown/parser';
 import { editorExtensions } from './extensions';
+import { placeCaretNearPoint } from './clickToCaret';
 import { SourceEditor } from './SourceEditor';
 import { findCellElement, selectCellForMenu, TableContextMenu } from './TableContextMenu';
 import { scrollCaretToCenter } from './typewriter';
@@ -117,7 +118,9 @@ export function DocumentPane({
       hidden={!isActive}
       className={`flex-1 overflow-auto px-4 py-6 ${isActive && view.focusMode ? 'markwiz-focus-mode' : ''}`}
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) editor?.commands.focus('end');
+        if (event.target !== event.currentTarget || !editor) return;
+        event.preventDefault();
+        placeCaretNearPoint(editor, event.clientX, event.clientY);
       }}
     >
       {showSource && <SourceEditor />}
@@ -127,7 +130,9 @@ export function DocumentPane({
         style={{ zoom: view.zoom }}
         className="markwiz-paper mx-auto min-h-[1123px] w-[794px] shrink-0 border border-chrome-border bg-white px-[72px] py-[72px] shadow-[0_1px_3px_rgba(61,57,41,0.12)]"
         onMouseDown={(event) => {
-          if (event.target === event.currentTarget) editor?.commands.focus('end');
+          if (event.target !== event.currentTarget || !editor) return;
+          event.preventDefault();
+          placeCaretNearPoint(editor, event.clientX, event.clientY);
         }}
         onContextMenu={(event) => {
           if (!editor || view.sourceMode) return;

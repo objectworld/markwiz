@@ -263,11 +263,17 @@ Typora와 동등한 사용 경험을 제공하는 마크다운 WYSIWYG 에디터
 - **개요 영역 크기 조절**: 폭은 `viewState.sidebarWidth`(기본 256, `SIDEBAR_MIN_WIDTH` 160 ~ `SIDEBAR_MAX_WIDTH` 640, 창 폭 − 200px 이하로도 제한 — `clampSidebarWidth`)가 소유하고
   `markwiz:sidebar-width`(localStorage)에 저장해 다시 켜거나 앱을 다시 열어도 유지한다. `Sidebar.tsx`의 `SidebarResizer`(오른쪽 경계의 `role="separator"` 손잡이)가
   포인터 캡처로 끌기(포인터 x − 개요 영역 왼쪽 = 새 폭), ←/→(Shift는 64px)·Home/End 키, 더블클릭 초기화를 처리한다. 손잡이는 `aside` 안에 있어 인쇄 때 같이 숨는다.
+- **넓은 표 / 표 주변 커서**: 표는 Tiptap이 감싸는 `.tableWrapper`에 `overflow-x: auto`(editor.css)라 종이 폭을 넘으면 표 안에서 가로 스크롤되고,
+  커서 이동(Tab/화살표/타이핑) 때 ProseMirror `scrollIntoView`/브라우저가 그 상자를 커서 위치로 맞춘다(인쇄 때는 `overflow: visible`).
+  종이 여백·작업 영역 빈 곳 클릭은 예전엔 `focus('end')`로 문서 끝으로 보냈는데(넓은 표 옆 여백을 누르면 커서가 맨 아래로 튐), 이제 `clickToCaret.ts`의
+  `placeCaretNearPoint`가 누른 높이의 줄에 커서를 둔다(문서 내용보다 아래를 누를 때만 끝으로). 문서 첫 노드가 표면 표 위에 글을 쓸 곳이 없으므로
+  `extensions/tableEscape.ts`가 첫 행에서 ↑(셀 첫 줄일 때, `endOfTextblock('up')`) 또는 첫 셀 맨 앞에서 ←를 누르면 표 앞에 빈 문단을 만든다
+  (키맵 커맨드가 아닌 커서 이동이라 레지스트리 밖의 플러그인). 문서 끝의 표 뒤 문단은 StarterKit의 TrailingNode가 이미 붙인다(테스트에서 문단 개수가 늘어나는 이유).
 - 미연결: `!theme`, PlantUML 표준 라이브러리 번들, 다크 모드
 
 ## 진행 현황
-- ①~⑦ 마일스톤 모두 완료, 이어서 리본 툴바 + 상태바(섹션 6), 다중 문서 탭 완료. 테스트는 Vitest(324개) + Rust `cargo test`(5개), `pnpm test`
-- 현재 버전 **0.1.6**(2026-11-16). 이전: 0.1.5(2026-11-15), 0.1.4(2026-11-12), 0.1.3(2026-10-29), 0.1.2(2026-09-23), 0.1.1(2026-09-23), 0.1.0(2026-09-20 첫 릴리즈). 버전은 `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` 세 곳을
+- ①~⑦ 마일스톤 모두 완료, 이어서 리본 툴바 + 상태바(섹션 6), 다중 문서 탭 완료. 테스트는 Vitest(327개) + Rust `cargo test`(5개), `pnpm test`
+- 현재 버전 **0.1.7**(2026-11-29). 이전: 0.1.6(2026-11-16), 0.1.5(2026-11-15), 0.1.4(2026-11-12), 0.1.3(2026-10-29), 0.1.2(2026-09-23), 0.1.1(2026-09-23), 0.1.0(2026-09-20 첫 릴리즈). 버전은 `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` 세 곳을
   함께 올리고 README의 버전/릴리즈 노트/설치 파일명도 같이 갱신한다. 릴리즈는 `v0.1.0` 형식의 git 태그
 - 원격: `origin/main` (github.com/objectworld/markwiz)
 
@@ -347,7 +353,8 @@ Typora와 동등한 사용 경험을 제공하는 마크다운 WYSIWYG 에디터
 
 ## 빌드 / 배포
 - 개발 `pnpm dev`, 웹 빌드 `pnpm build`, 데스크탑 `pnpm tauri build` (Tauri v2, Rust + MSVC Build Tools 필요 — 설치됨)
-- 산출물: 기본 `src-tauri/target/release/`(오래된 기본 폴더는 0.1.5 때 삭제함 — 실행 중인 앱 때문에 `CARGO_TARGET_DIR=D:\dev\markwiz-build`로 빌드해 왔고 그 경우 `D:\dev\markwiz-buildelease\`) 의 `markwiz.exe`, `bundle/nsis/*-setup.exe`, `bundle/msi/*.msi` (x64 전용)
+- 산출물: 기본 `src-tauri/target/release/`(오래된 기본 폴더는 0.1.5 때 삭제함 — 실행 중인 앱 때문에 `CARGO_TARGET_DIR=D:\dev\markwiz-build`로 빌드해 왔고 그 경우 `D:\dev\markwiz-build
+elease\`) 의 `markwiz.exe`, `bundle/nsis/*-setup.exe`, `bundle/msi/*.msi` (x64 전용)
 - `markwiz.exe`가 실행 중이면 덮어쓰기가 실패한다. 사용자의 실행 중인 앱을 강제 종료하지 말고, 사용자가 닫게 하거나
   `CARGO_TARGET_DIR`을 다른 폴더로 지정해 빌드한다(전체 재컴파일 약 8분, 1.5GB)
 - 코드 서명은 하지 않는다(사용자가 보류 결정). 서명 시 SmartScreen 경고가 사라지지 않는 자체 서명은 의미가 적고,
